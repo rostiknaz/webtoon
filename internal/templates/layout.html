@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ .Series.Title }} - Episode {{ if .Current }}{{ .Current.Number }}{{ end }}</title>
+
+
+    <!-- XGPlayer CSS/JS from CDN -->
+    <link rel="stylesheet" href="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.css">
+    <script src="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.js"></script>
+
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0b0b0b;
+            --card: #111827;
+            --border: #1f2937;
+            --text-light: #e5e7eb;
+            --text-dim: #9ca3af;
+            --accent: #4f46e5;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text-light);
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
+            overflow-x: hidden;
+        }
+
+        /* ===== Desktop Layout ===== */
+        .layout {
+            display: flex;
+            height: 100vh;
+        }
+
+        .left {
+            flex: 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .right {
+            width: 360px;
+            background: #0f1724;
+            padding: 20px;
+            overflow-y: auto;
+            border-left: 1px solid var(--border);
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .episode-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .ep {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .ep.active {
+            background: #374151;
+            box-shadow: 0 0 0 2px var(--accent) inset;
+        }
+
+        .ep a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .ep.locked {
+            opacity: 0.5;
+        }
+        .drawer {
+            display: none;
+        }
+        .ep-button {
+            display: none;
+        }
+
+        /* ===== Mobile Layout ===== */
+        @media (max-width: 768px) {
+            .layout {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .right {
+                display: none;
+            }
+
+            .left {
+                padding: 0;
+            }
+
+            #player {
+                width: 100vw;
+                height: 100vh;
+                border-radius: 0 !important;
+            }
+
+            /* Floating Episodes Button */
+            .ep-button {
+                position: fixed;
+                right: 16px;
+                bottom: 20px;
+                background: #1f2937;
+                padding: 12px 16px;
+                border-radius: 12px;
+                font-size: 14px;
+                color: var(--text-light);
+                z-index: 1000;
+                border: 1px solid var(--border);
+            }
+
+            /* Episode Drawer (Bottom Sheet) */
+            .drawer {
+                position: fixed;
+                bottom: -100%;
+                left: 0;
+                width: 100%;
+                background: #0f1724;
+                box-shadow: 0 -4px 12px rgba(0,0,0,0.4);
+                padding: 20px;
+                border-radius: 20px 20px 0 0;
+                transition: 0.35s ease-in-out;
+                max-height: 75%;
+                overflow-y: auto;
+                z-index: 2000;
+            }
+
+            .drawer.open {
+                bottom: 0;
+            }
+
+            .drawer-header {
+                text-align: center;
+                font-size: 16px;
+                margin-bottom: 12px;
+                color: var(--text-dim);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="layout">
+        {{ template "episode" . }}
+    </div>
+</body>
+
+</html>
