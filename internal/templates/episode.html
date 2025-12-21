@@ -1,113 +1,106 @@
 {{ define "episode" }}
 
 <div class="left">
-    <div id="player" class="card"></div>
+  <div class="episod-btn">{{ .Current.Number }} / {{ len .Series.Episodes }}</div>
+  <div id="player" class="card"></div>
 </div>
 
 <!-- RIGHT: Desktop Episode List -->
-    <div class="right">
-        <h2 style="margin:0 0 10px 0">{{ .Series.Title }}</h2>
+<div class="overlay"></div>
+<div class="right">
+  <h2>{{ .Series.Title }}</h2>
 
-        <div class="card">
-            <div style="font-size:14px; color:var(--text-dim);">Episodes</div>
-
-            <div class="episode-grid">
-                {{ range .Series.Episodes }}
-                    <div class="ep {{ if .Locked }}locked{{ end }} {{ if eq .Number $.Current.Number }}active{{ end }}">
-                        <a href="/series/{{ $.Series.ID }}/episode/{{ .Number }}">{{ .Number }}</a>
-                    </div>
-                {{ end }}
-            </div>
-        </div>
-    </div>
-
-<!-- MOBILE: Floating Button -->
-<button class="ep-button" onclick="toggleDrawer()">Episodes</button>
-
-<!-- MOBILE: Drawer -->
-<div id="drawer" class="drawer">
-    <div class="drawer-header">Episodes</div>
+  <div class="card">
+    <div class="subtitle">Episodes</div>
 
     <div class="episode-grid">
-        {{ range .Series.Episodes }}
-            <div class="ep {{ if .Locked }}locked{{ end }} {{ if eq .Number $.Current.Number }}active{{ end }}">
-                <a href="/series/{{ $.Series.ID }}/episode/{{ .Number }}">{{ .Number }}</a>
-            </div>
-        {{ end }}
+      {{ range .Series.Episodes }}
+      <a
+        href="/series/{{ $.Series.ID }}/episode/{{ .Number }}"
+        class="ep {{ if .Locked }}locked{{ end }} {{ if eq .Number $.Current.Number }}active{{ end }}">
+        {{ .Number }}
+      </a>
+      {{ end }}
     </div>
+  </div>
 </div>
 
-
 <script>
-    
-        // Template vars are injected server-side; escape for JS by using data attrs
-        const hlsUrl = '{{ if .Current }}{{ .Current.HLSURL }}{{ end }}';
+  // Template vars are injected server-side; escape for JS by using data attrs
+  const hlsUrl = '{{ if .Current }}{{ .Current.HLSURL }}{{ end }}';
 
+  // initialize XGPlayer
+  // const player = new Player({
+  //     id: 'player',
+  //     url: hlsUrl,
+  //     autoplay: true,
+  //     playsinline: true,
+  //     //fluid: true,
+  //     "x5-video-orientation": 'portraint',
+  //     fitVideoSize: "fixWidth"
+  //     // You can pass more config here (controls, poster, etc.)
+  // });
+  const player = new Player({
+    id: 'player',
+    url: hlsUrl,
+    autoplay: true,
+    playsinline: true,
 
-        // initialize XGPlayer
-        // const player = new Player({
-        //     id: 'player',
-        //     url: hlsUrl,
-        //     autoplay: true,
-        //     playsinline: true,
-        //     //fluid: true,
-        //     "x5-video-orientation": 'portraint',
-        //     fitVideoSize: "fixWidth"
-        //     // You can pass more config here (controls, poster, etc.)
-        // });
-        const player = new Player({
-            id: 'player',
-            url: hlsUrl,
-            autoplay: true,
-            playsinline: true,
+    'x5-video-player-type': 'h5',
+    'x5-video-orientation': 'portrait',
+    'webkit-playsinline': true,
 
-            "x5-video-player-type": "h5",
-            "x5-video-orientation": "portrait",
-            "webkit-playsinline": true,
+    fitVideoSize: 'fixWidth',
+  });
 
-            fitVideoSize: "fixWidth"
-        });
+  /* Auto-play next episode */
+  player.on('ended', function () {
+    const cur = document.querySelector('.ep.active a');
+    if (!cur) return;
 
-        /* Auto-play next episode */
-        player.on("ended", function() {
-            const cur = document.querySelector(".ep.active a");
-            if (!cur) return;
+    const links = [...document.querySelectorAll('.ep a')];
+    const idx = links.findIndex((l) => l.href === cur.href);
 
-            const links = [...document.querySelectorAll(".ep a")];
-            const idx = links.findIndex(l => l.href === cur.href);
+    if (idx >= 0 && links[idx + 1]) {
+      window.location = links[idx + 1].href;
+    }
+  });
 
-            if (idx >= 0 && links[idx + 1]) {
-                window.location = links[idx + 1].href;
-            }
-        });
+  // // Optional: handle end event -> go to next episode
+  // player.on('ended', function () {
+  //     // naive next logic via DOM
+  //     const cur = document.querySelector('.ep.active');
+  //     if (!cur) return;
+  //     let next = cur.nextElementSibling;
+  //     // if grid layout, next sibling might not be next episode; instead compute from link
+  //     const curLink = cur.querySelector('a');
+  //     if (curLink) {
+  //         const href = curLink.getAttribute('href');
+  //         // find all anchors and find the one with next number
+  //         const links = Array.from(document.querySelectorAll('.ep a'));
+  //         for (let i = 0; i < links.length; i++) {
+  //             if (links[i].href === curLink.href && i + 1 < links.length) {
+  //                 window.location = links[i + 1].href;
+  //                 return;
+  //             }
+  //         }
+  //     }
+  // });
 
-        /* Drawer toggle */
-        function toggleDrawer() {
-            document.getElementById("drawer").classList.toggle("open");
-        }
+  document.addEventListener('click', (event) => {
+    const epBtn = event.target.closest('.episod-btn');
+    const overlay = event.target.closest('.overlay');
 
+    if (epBtn) {
+      document.querySelector('.right').classList.add('active');
+      document.querySelector('.overlay').classList.add('active');
+    }
 
-        // // Optional: handle end event -> go to next episode
-        // player.on('ended', function () {
-        //     // naive next logic via DOM
-        //     const cur = document.querySelector('.ep.active');
-        //     if (!cur) return;
-        //     let next = cur.nextElementSibling;
-        //     // if grid layout, next sibling might not be next episode; instead compute from link
-        //     const curLink = cur.querySelector('a');
-        //     if (curLink) {
-        //         const href = curLink.getAttribute('href');
-        //         // find all anchors and find the one with next number
-        //         const links = Array.from(document.querySelectorAll('.ep a'));
-        //         for (let i = 0; i < links.length; i++) {
-        //             if (links[i].href === curLink.href && i + 1 < links.length) {
-        //                 window.location = links[i + 1].href;
-        //                 return;
-        //             }
-        //         }
-        //     }
-        // });
-    
+    if (overlay) {
+      document.querySelector('.right').classList.remove('active');
+      document.querySelector('.overlay').classList.remove('active');
+    }
+  });
 </script>
 
 {{ end }}
