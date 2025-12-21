@@ -37,6 +37,7 @@
         color: var(--text-light);
         font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial;
         overflow-x: hidden;
+        overflow: hidden;
       }
 
       /* ===== Desktop Layout ===== */
@@ -55,14 +56,18 @@
         position: relative;
         padding: 20px;
         width: 100%;
-        max-width: max-content;
+        max-width: calc(100% - 260px);
         margin: 0 auto;
+        display: flex;
+        justify-content: center;
+        align-items: center;
       }
 
       .left .card {
         width: 100% !important;
         height: 100% !important;
-        aspect-ratio: 9/16;
+        aspect-ratio: 9 / 16;
+        max-width: max-content;
       }
 
       .episod-btn {
@@ -201,6 +206,7 @@
 
         .left {
           padding: 0;
+          max-width: 100%;
         }
 
         .left .card {
