@@ -2,7 +2,11 @@
 
 <div class="left">
   <div class="episod-btn">{{ .Current.Number }} / {{ len .Series.Episodes }}</div>
-  <div id="player" class="card"></div>
+    {{ range .Series.Episodes }}
+        <div class="episode {{ if eq .Number 1 }}active{{ end }}" data-hls="{{ .HLSURL }}">
+            <div id="player-host" class="card"></div>
+        </div>
+    {{ end }}
 </div>
 
 <!-- RIGHT: Desktop Episode List -->
@@ -31,61 +35,110 @@
 
   // initialize XGPlayer
   // const player = new Player({
-  //     id: 'player',
-  //     url: hlsUrl,
-  //     autoplay: true,
-  //     playsinline: true,
-  //     //fluid: true,
-  //     "x5-video-orientation": 'portraint',
-  //     fitVideoSize: "fixWidth"
-  //     // You can pass more config here (controls, poster, etc.)
+  //   id: 'player',
+  //   url: hlsUrl,
+  //   autoplay: true,
+  //   playsinline: true,
+  //
+  //   'x5-video-player-type': 'h5',
+  //   'x5-video-orientation': 'portrait',
+  //   'webkit-playsinline': true,
+  //
+  //   fitVideoSize: 'fixWidth',
   // });
-  const player = new Player({
-    id: 'player',
-    url: hlsUrl,
-    autoplay: true,
-    playsinline: true,
-
-    'x5-video-player-type': 'h5',
-    'x5-video-orientation': 'portrait',
-    'webkit-playsinline': true,
-
-    fitVideoSize: 'fixWidth',
-  });
-
-  /* Auto-play next episode */
-  player.on('ended', function () {
-    const cur = document.querySelector('.ep.active a');
-    if (!cur) return;
-
-    const links = [...document.querySelectorAll('.ep a')];
-    const idx = links.findIndex((l) => l.href === cur.href);
-
-    if (idx >= 0 && links[idx + 1]) {
-      window.location = links[idx + 1].href;
-    }
-  });
-
-  // // Optional: handle end event -> go to next episode
+  //
+  // /* Auto-play next episode */
   // player.on('ended', function () {
-  //     // naive next logic via DOM
-  //     const cur = document.querySelector('.ep.active');
-  //     if (!cur) return;
-  //     let next = cur.nextElementSibling;
-  //     // if grid layout, next sibling might not be next episode; instead compute from link
-  //     const curLink = cur.querySelector('a');
-  //     if (curLink) {
-  //         const href = curLink.getAttribute('href');
-  //         // find all anchors and find the one with next number
-  //         const links = Array.from(document.querySelectorAll('.ep a'));
-  //         for (let i = 0; i < links.length; i++) {
-  //             if (links[i].href === curLink.href && i + 1 < links.length) {
-  //                 window.location = links[i + 1].href;
-  //                 return;
-  //             }
-  //         }
-  //     }
+  //   const cur = document.querySelector('.ep.active');
+  //   if (!cur) return;
+  //
+  //   const links = [...document.querySelectorAll('.ep')];
+  //   const idx = links.findIndex((l) => l.href === cur.href);
+  //
+  //   if (idx >= 0 && links[idx + 1]) {
+  //     window.location = links[idx + 1].href;
+  //   }
   // });
+
+  let player = null;
+  let currentEpisode = null;
+
+  function initPlayer(episodeEl) {
+      const hlsUrl = episodeEl.dataset.hls;
+      const host = episodeEl.querySelector('#player-host');
+
+      // Clear previous host
+      host.innerHTML = '';
+
+      if (!player) {
+          player = new Player({
+              el: host,
+              url: hlsUrl,
+              autoplay: true,
+              playsinline: true,
+              fitVideoSize: 'fixWidth',
+
+              cssFullscreen: true,
+              'x5-video-player-type': 'h5',
+              'x5-video-orientation': 'portrait',
+              'webkit-playsinline': true,
+          });
+
+          player.on('ended', playNextEpisode);
+      } else {
+          // MOVE PLAYER DOM into a new container
+          host.appendChild(player.root);
+
+          // CHANGE SOURCE (CORRECT API)
+          player.src = hlsUrl;
+          player.reload();
+          player.play();
+      }
+
+      currentEpisode = episodeEl;
+  }
+
+  function playNextEpisode() {
+      const episodes = [...document.querySelectorAll('.episode')];
+      const idx = episodes.indexOf(currentEpisode);
+
+      if (idx >= 0 && episodes[idx + 1]) {
+          activateEpisode(episodes[idx + 1]);
+      }
+  }
+
+  function activateEpisode(episodeEl) {
+      if (currentEpisode) {
+          currentEpisode.classList.remove('active');
+      }
+
+      episodeEl.classList.add('active');
+      initPlayer(episodeEl);
+  }
+
+  const observer = new IntersectionObserver(
+      entries => {
+          entries.forEach(entry => {
+              if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
+                  if (entry.target !== currentEpisode) {
+                      activateEpisode(entry.target);
+                  }
+              }
+          });
+      },
+      {
+          threshold: [0.75]
+      }
+  );
+
+  document.querySelectorAll('.episode').forEach(ep => observer.observe(ep));
+
+  // Autoplay the first episode
+  document.addEventListener('DOMContentLoaded', () => {
+      const first = document.querySelector('.episode.active');
+      if (first) initPlayer(first);
+  });
+
 
   document.addEventListener('click', (event) => {
     const epBtn = event.target.closest('.episod-btn');

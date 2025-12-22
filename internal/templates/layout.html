@@ -8,6 +8,7 @@
     <!-- XGPlayer CSS/JS from CDN -->
     <link rel="stylesheet" href="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.css" />
     <script src="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.js"></script>
+      <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-element-bundle.min.js"></script>
 
     <style>
       :root {
@@ -63,7 +64,7 @@
         align-items: center;
       }
 
-      .left .card {
+      .left .episode .card {
         width: 100% !important;
         height: 100% !important;
         aspect-ratio: 9 / 16;
@@ -160,6 +161,15 @@
 
       .ep-button {
         display: none;
+      }
+
+      .episode {
+          display: none;
+          height: 100vh;
+      }
+
+      .episode.active {
+          display: block;
       }
 
       /* ===== Mobile Layout ===== */

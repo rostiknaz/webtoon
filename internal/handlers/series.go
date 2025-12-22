@@ -41,13 +41,13 @@ func (s *SeriesHandler) EpisodePage(w http.ResponseWriter, r *http.Request) {
 		series = models.MockSeries(seriesID)
 	}
 
-	// Choose current episode by number (fallback to first)
+	// Choose the current episode by number (fallback to first)
 	current := models.FindEpisodeByNumber(series.Episodes, num)
 	if current == nil && len(series.Episodes) > 0 {
 		current = &series.Episodes[0]
 	}
 
-	// prepare view model
+	// prepare a view model
 	view := struct {
 		Series  models.Series
 		Current *models.Episode
