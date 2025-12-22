@@ -22,7 +22,7 @@
     <div class="episode-grid">
       {{ range .Series.Episodes }}
       <a
-        href="/series/{{ $.Series.ID }}/episode/{{ .Number }}"
+        onclick="playEpisode(event, '{{ .Number }}')"
         class="ep {{ if .Locked }}locked{{ end }} {{ if eq .Number $.Current.Number }}active{{ end }}">
         {{ .Number }}
       </a>
@@ -132,13 +132,14 @@
       }
   }
 
-  function activateEpisode(episodeEl) {
-      if (currentEpisode) {
-          currentEpisode.classList.remove('active');
+  function playEpisode(event, episodeNumber) {
+      const activeEpisode = document.querySelector('.ep.active');
+      if (activeEpisode) {
+          activeEpisode.classList.remove('active');
       }
 
-      episodeEl.classList.add('active');
-      initPlayer(episodeEl);
+      event.target.classList.add('active');
+      swiper.slideTo(episodeNumber)
   }
 
   // const observer = new IntersectionObserver(

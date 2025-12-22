@@ -31,7 +31,7 @@ func MockSeries(id string) Series {
 			Title:  fmt.Sprintf("Episode %d", i),
 			//HLSURL: fmt.Sprintf("https://cdn.example.com/series/%s/ep%d/master.m3u8", id, i),
 			HLSURL: "https://webtoon-dev.s3.eu-north-1.amazonaws.com/output/master.m3u8",
-			Locked: i%5 == 0,
+			Locked: i == 10 || i == 11 || i == 12,
 		})
 	}
 
