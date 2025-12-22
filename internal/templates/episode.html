@@ -1,12 +1,14 @@
 {{ define "episode" }}
 
-<div class="left">
+<div class="left mySwiper">
   <div class="episod-btn">{{ .Current.Number }} / {{ len .Series.Episodes }}</div>
+    <div class="swiper-wrapper">
     {{ range .Series.Episodes }}
-        <div class="episode {{ if eq .Number 1 }}active{{ end }}" data-hls="{{ .HLSURL }}">
+        <div class="swiper-slide" data-hls="{{ .HLSURL }}">
             <div id="player-host" class="card"></div>
         </div>
     {{ end }}
+    </div>
 </div>
 
 <!-- RIGHT: Desktop Episode List -->
@@ -63,6 +65,25 @@
   let player = null;
   let currentEpisode = null;
 
+  const swiper = new Swiper(".mySwiper", {
+      direction: 'vertical',
+      slidesPerView: 1,
+      speed: 350,
+      resistanceRatio: 0,
+      preloadImages: false,
+      watchSlidesProgress: true,
+      passiveListeners: false,
+
+      on: {
+          slideChangeTransitionEnd() {
+              const slide = swiper.slides[swiper.activeIndex];
+              if (slide !== currentEpisode) {
+                  initPlayer(slide);
+              }
+          }
+      }
+  });
+
   function initPlayer(episodeEl) {
       const hlsUrl = episodeEl.dataset.hls;
       const host = episodeEl.querySelector('#player-host');
@@ -99,11 +120,15 @@
   }
 
   function playNextEpisode() {
-      const episodes = [...document.querySelectorAll('.episode')];
-      const idx = episodes.indexOf(currentEpisode);
+      // const episodes = [...document.querySelectorAll('.swiper-slide')];
+      // const idx = episodes.indexOf(currentEpisode);
+      //
+      // if (idx >= 0 && episodes[idx + 1]) {
+      //     activateEpisode(episodes[idx + 1]);
+      // }
 
-      if (idx >= 0 && episodes[idx + 1]) {
-          activateEpisode(episodes[idx + 1]);
+      if (swiper.activeIndex < swiper.slides.length - 1) {
+          swiper.slideNext();
       }
   }
 
@@ -116,26 +141,26 @@
       initPlayer(episodeEl);
   }
 
-  const observer = new IntersectionObserver(
-      entries => {
-          entries.forEach(entry => {
-              if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
-                  if (entry.target !== currentEpisode) {
-                      activateEpisode(entry.target);
-                  }
-              }
-          });
-      },
-      {
-          threshold: [0.75]
-      }
-  );
-
-  document.querySelectorAll('.episode').forEach(ep => observer.observe(ep));
+  // const observer = new IntersectionObserver(
+  //     entries => {
+  //         entries.forEach(entry => {
+  //             if (entry.isIntersecting && entry.intersectionRatio >= 0.75) {
+  //                 if (entry.target !== currentEpisode) {
+  //                     activateEpisode(entry.target);
+  //                 }
+  //             }
+  //         });
+  //     },
+  //     {
+  //         threshold: [0.75]
+  //     }
+  // );
+  //
+  // document.querySelectorAll('.episode').forEach(ep => observer.observe(ep));
 
   // Autoplay the first episode
   document.addEventListener('DOMContentLoaded', () => {
-      const first = document.querySelector('.episode.active');
+      const first = document.querySelector('.swiper-slide-active');
       if (first) initPlayer(first);
   });
 
