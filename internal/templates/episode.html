@@ -22,8 +22,10 @@
     <div class="episode-grid">
       {{ range .Series.Episodes }}
       <a
+        id="ep{{ .Number }}"
         onclick="playEpisode(event, '{{ .Number }}')"
-        class="ep {{ if .Locked }}locked{{ end }} {{ if eq .Number $.Current.Number }}active{{ end }}">
+        class="ep {{ if .Locked }}locked{{ end }} {{ if eq .Number $.Current.Number }}active{{ end }}"
+      >
         {{ .Number }}
       </a>
       {{ end }}
@@ -79,6 +81,18 @@
               const slide = swiper.slides[swiper.activeIndex];
               if (slide !== currentEpisode) {
                   initPlayer(slide);
+              }
+              const prevEpisode = document.querySelector('.ep.active');
+              if (prevEpisode) {
+                  prevEpisode.classList.remove('active');
+              }
+              const newEpisode = document.querySelector('#ep' + swiper.activeIndex);
+              if (prevEpisode) {
+                  newEpisode.classList.add('active')
+              }
+              const episodeCounter = document.querySelector('.episod-btn');
+              if (episodeCounter) {
+                  episodeCounter.innerHTML = swiper.activeIndex + ' / ' + swiper.slides.length;
               }
           }
       }
