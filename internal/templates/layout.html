@@ -8,10 +8,7 @@
     <!-- XGPlayer CSS/JS from CDN -->
     <link rel="stylesheet" href="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.css" />
     <script src="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.js"></script>
-    <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css"
-    />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
 
     <style>
@@ -54,7 +51,7 @@
       .card {
         background: var(--card);
         border-radius: 12px;
-        padding: 16px;
+        overflow: hidden;
       }
 
       .left {
@@ -68,10 +65,10 @@
         align-items: center;
       }
 
-      .left .episode .card {
+      .left .card {
         width: 100% !important;
         height: 100% !important;
-        aspect-ratio: 9 / 16;
+        aspect-ratio: 9 / 16.4;
         max-width: max-content;
       }
 
@@ -168,12 +165,28 @@
       }
 
       .episode {
-          display: none;
-          height: 100vh;
+        display: none;
+        height: 100vh;
       }
 
       .episode.active {
-          display: block;
+        display: block;
+      }
+
+      .mySwiper {
+        overflow: hidden;
+        height: 100%;
+      }
+
+      .swiper-slide {
+        /* height: 100% !important; */
+      }
+
+      .swiper-slide > div {
+        width: 100% !important;
+        height: 100% !important;
+        /* aspect-ratio: 9 / 16;
+        max-width: max-content; */
       }
 
       /* ===== Mobile Layout ===== */
