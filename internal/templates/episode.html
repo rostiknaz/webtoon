@@ -1,7 +1,9 @@
 {{ define "episode" }}
 
 <div class="left">
-  <div class="episod-btn">{{ .Current.Number }} / {{ len .Series.Episodes }}</div>
+  <div class="episod-btn">
+    <span class="current-episod">1</span>&nbsp;/ {{ len .Series.Episodes }}
+  </div>
   <div class="card">
     <div class="mySwiper">
       <div class="swiper-wrapper">
@@ -24,14 +26,46 @@
     <div class="subtitle">Episodes</div>
 
     <div class="episode-grid">
-      {{ range .Series.Episodes }}
-      <a
+      {{ range .Series.Episodes }} {{ if .Locked }}
+      <div class="modal" data-src="#dialog-content" data-fancybox="modal">
+        <div class="icon">
+          <svg fill="none" viewBox="0 0 13 12">
+            <path
+              fill="#f2f4f7"
+              d="M6.192.5c1.535 0 2.77 1.208 2.77 2.698v.767c.86.269 1.488 1.048 1.488 1.98v2.468c0 1.153-.956 2.087-2.134 2.087H4.085c-1.179 0-2.135-.934-2.135-2.087V5.944c0-.93.628-1.71 1.488-1.98v-.766C3.444 1.708 4.678.5 6.192.5m.005 5.692a.437.437 0 0 0-.441.432v1.104c0 .243.198.437.441.437a.44.44 0 0 0 .448-.437V6.624a.44.44 0 0 0-.448-.432m.006-4.823c-1.031 0-1.87.816-1.875 1.82v.667h3.744v-.658c0-1.008-.838-1.829-1.869-1.829" />
+          </svg>
+        </div>
+        {{ .Number }}
+      </div>
+      {{ else }}
+      <div
         id="ep{{ .Number }}"
-        onclick="playEpisode(event, '{{ .Number }}')"
         class="ep {{ if .Locked }}locked{{ end }} {{ if eq .Number $.Current.Number }}active{{ end }}">
         {{ .Number }}
-      </a>
-      {{ end }}
+      </div>
+      {{ end }} {{ end }}
+    </div>
+  </div>
+</div>
+
+<div id="dialog-content" style="display: none; width: 100%; max-width: 500px">
+  <h2>Episode is locked</h2>
+  <p>Please choose your plan:</p>
+  <div class="cards">
+    <div class="card">
+      <span class="subtitle">Price:</span>
+      <span class="price">12$</span>
+      <button>Buy</button>
+    </div>
+    <div class="card">
+      <span class="subtitle">Price:</span>
+      <span class="price">32$</span>
+      <button>Buy</button>
+    </div>
+    <div class="card">
+      <span class="subtitle">Price:</span>
+      <span class="price">64$</span>
+      <button>Buy</button>
     </div>
   </div>
 </div>
@@ -42,6 +76,37 @@
 
     let player = null;
     const playerArr = [];
+
+    Fancybox.bind('[data-fancybox="modal"]', {
+      arrows: false,
+      // // infobar: false,
+      touch: false,
+      trapFocus: false,
+      placeFocusBack: false,
+      infinite: false,
+      // type: 'html',
+      dragToClose: false,
+      autoFocus: false,
+      groupAll: false,
+      groupAttr: false,
+      showClass: 'fancybox-throwOutUp',
+      hideClass: 'fancybox-throwOutDown',
+      compact: false,
+      zoomEffect: false,
+      l10n: {
+        CLOSE: 'Закрыть',
+        Escape: 'Закрыть',
+        NEXT: 'Вперед',
+        PREV: 'Назад',
+        MODAL: 'Вы можете закрыть это модальное окно с помощью клавиши ESC.',
+        ERROR: 'Что-то пошло не так. Пожалуйста, повторите попытку позже',
+        IMAGE_ERROR: 'Изображение не найдено',
+        ELEMENT_NOT_FOUND: 'HTML-элемент не найден',
+        AJAX_NOT_FOUND: 'Ошибка при загрузке AJAX: не найдено',
+        AJAX_FORBIDDEN: 'Ошибка при загрузке AJAX: запрещено',
+        IFRAME_ERROR: 'Ошибка загрузки iframe',
+      },
+    });
 
     const swiper = new Swiper('.mySwiper', {
       // direction: 'vertical',
@@ -57,14 +122,21 @@
         init: () => {
           const activeEpisode = document.querySelector('.swiper-slide-active');
 
-          initPlayer(activeEpisode);
+          initPlayer(activeEpisode, 0);
         },
         slideChangeTransitionEnd: (event) => {
           const activeEpisode = document.querySelector('.swiper-slide-active');
+          const currentEpisode = document.querySelector('.current-episod');
 
           if (player) player.pause();
 
           initPlayer(activeEpisode, event.activeIndex);
+
+          const episodesArr = document.querySelectorAll('.ep');
+
+          episodesArr.forEach((item) => item.classList.remove('active'));
+          episodesArr[event.activeIndex].classList.add('active');
+          currentEpisode.innerHTML = `${event.activeIndex + 1} `;
         },
       },
     });
@@ -73,11 +145,11 @@
       if (!episodeEl) return;
 
       if (episodeEl.querySelector('video')) {
-        playerArr.forEach((player) => {
-          player.pause();
+        playerArr.forEach((item) => {
+          item.ply.pause();
         });
 
-        playerArr[activeIndex].play();
+        playerArr.find((item) => item.idx === activeIndex).ply.play();
 
         return;
       }
@@ -97,12 +169,32 @@
         'webkit-playsinline': true,
       });
 
-      playerArr.push(player);
+      playerArr.push({ idx: activeIndex === 0 ? activeIndex : swiper.activeIndex, ply: player });
+
+      player.on('ended', playNextEpisode);
+    }
+
+    function playNextEpisode() {
+      if (swiper.activeIndex < swiper.slides.length - 1) {
+        swiper.slideNext();
+      }
+    }
+
+    function playEpisode(event, episodeNumber) {
+      const activeEpisode = document.querySelector('.ep.active');
+
+      if (activeEpisode) {
+        activeEpisode.classList.remove('active');
+      }
+
+      event.target.classList.add('active');
+      swiper.slideTo(episodeNumber);
     }
 
     document.addEventListener('click', (event) => {
       const epBtn = event.target.closest('.episod-btn');
       const overlay = event.target.closest('.overlay');
+      const episode = event.target.closest('.ep');
 
       if (epBtn) {
         document.querySelector('.right').classList.add('active');
@@ -112,6 +204,18 @@
       if (overlay) {
         document.querySelector('.right').classList.remove('active');
         document.querySelector('.overlay').classList.remove('active');
+      }
+
+      if (episode) {
+        const activeEpisode = document.querySelector('.ep.active');
+        const episodeNumber = parseInt(episode.id.substring(2));
+
+        if (activeEpisode) {
+          activeEpisode.classList.remove('active');
+        }
+
+        episode.classList.add('active');
+        swiper.slideTo(episodeNumber - 1);
       }
     });
   });

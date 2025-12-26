@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{{ .Series.Title }} - Episode {{ if .Current }}{{ .Current.Number }}{{ end }}</title>
 
-    <!-- XGPlayer CSS/JS from CDN -->
     <link rel="stylesheet" href="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.css" />
-    <script src="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.css" />
 
     <style>
       :root {
@@ -126,7 +126,8 @@
         margin-top: 12px;
       }
 
-      .ep {
+      .ep,
+      .modal {
         background: var(--card);
         border-radius: 10px;
         padding: 12px;
@@ -141,7 +142,7 @@
         background: #6678ff;
       }
 
-      .ep:hover {
+      .ep:not(.locked):hover {
         background: #374151;
         box-shadow: 0 0 0 2px var(--accent) inset;
       }
@@ -154,6 +155,31 @@
       .ep.locked {
         opacity: 0.5;
         pointer-events: none;
+      }
+
+      .modal {
+        position: relative;
+        color: #ffffff7a;
+        border: 1px solid var(--border);
+      }
+
+      .modal .icon {
+        position: absolute;
+        top: 0;
+        right: 0;
+        background-color: var(--accent);
+        color: #fff;
+        opacity: 1;
+        width: 18px;
+        height: 18px;
+        border-radius: 0px 6px 0px 0px;
+      }
+
+      .modal .icon svg {
+        width: 1em;
+        height: 1em;
+        font-size: 12px;
+        color: currentColor;
       }
 
       .drawer {
@@ -179,7 +205,7 @@
       }
 
       .swiper-slide {
-        /* height: 100% !important; */
+        height: auto !important;
       }
 
       .swiper-slide > div {
@@ -187,6 +213,57 @@
         height: 100% !important;
         /* aspect-ratio: 9 / 16;
         max-width: max-content; */
+      }
+
+      .f-carousel__toolbar {
+        display: none !important;
+      }
+
+      .fancybox__slide {
+        transform: translate3d(0%, 0%, 0px) !important;
+      }
+
+      .f-html {
+        background-color: var(--bg);
+        color: var(--text-light);
+        padding: 16px;
+      }
+
+      .f-html h2 {
+        margin: 0;
+      }
+
+      .f-html .cards {
+        display: flex;
+        flex-direction: row;
+        gap: 12px;
+      }
+
+      .f-html .cards .card {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        min-height: 200px;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 12px;
+      }
+
+      .f-html .cards .card .subtitle {
+        font-size: 12px;
+        margin-bottom: 0;
+        color: var(--text-dim);
+      }
+
+      .f-html .cards .card .price {
+        font-size: 32px;
+        margin-bottom: 12px;
+        margin-bottom: auto;
+      }
+
+      .f-html .cards .card button {
+        padding: 8px;
+        cursor: pointer;
       }
 
       /* ===== Mobile Layout ===== */
@@ -288,11 +365,30 @@
           margin-bottom: 12px;
           color: var(--text-dim);
         }
+
+        .f-html .cards {
+          flex-direction: column;
+        }
+
+        .f-html .cards .card {
+          min-height: auto;
+        }
+
+        .f-html .cards .card .price {
+          margin-bottom: 8px;
+        }
+
+        .f-html .cards .card button {
+          max-width: 80px;
+        }
       }
     </style>
   </head>
 
   <body>
     <div class="layout">{{ template "episode" . }}</div>
+    <script src="//unpkg.byted-static.com/xgplayer/3.0.23/dist/index.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@6.1/dist/fancybox/fancybox.umd.js"></script>
   </body>
 </html>
