@@ -7,11 +7,17 @@
   <div class="card">
     <div class="mySwiper">
       <div class="swiper-wrapper">
-        {{ range .Series.Episodes }}
+        {{ range .Series.Episodes }} {{ if .Locked }}
+        <div class="swiper-slide locked" data-hls="{{ .HLSURL }}">
+          <h2>Episode is locked</h2>
+          <p>Please select your plan</p>
+          <button class="modal" data-src="#dialog-content" data-fancybox="modal">Select</button>
+        </div>
+        {{ else }}
         <div class="swiper-slide" data-hls="{{ .HLSURL }}">
           <div id="player-host"></div>
         </div>
-        {{ end }}
+        {{ end }} {{ end }}
       </div>
     </div>
   </div>
@@ -130,12 +136,24 @@
 
           if (player) player.pause();
 
-          initPlayer(activeEpisode, event.activeIndex);
+          playerArr.forEach((item) => {
+            item.ply.pause();
+          });
+
+          if (activeEpisode.classList.contains('locked')) {
+            Fancybox.show([{ src: '#dialog-content', type: 'inline' }]);
+          } else {
+            initPlayer(activeEpisode, event.activeIndex);
+          }
 
           const episodesArr = document.querySelectorAll('.ep');
 
           episodesArr.forEach((item) => item.classList.remove('active'));
-          episodesArr[event.activeIndex].classList.add('active');
+
+          if (episodesArr && !activeEpisode.classList.contains('locked')) {
+            episodesArr[event.activeIndex].classList.add('active');
+          }
+
           currentEpisode.innerHTML = `${event.activeIndex + 1} `;
         },
       },
@@ -145,10 +163,6 @@
       if (!episodeEl) return;
 
       if (episodeEl.querySelector('video')) {
-        playerArr.forEach((item) => {
-          item.ply.pause();
-        });
-
         playerArr.find((item) => item.idx === activeIndex).ply.play();
 
         return;
